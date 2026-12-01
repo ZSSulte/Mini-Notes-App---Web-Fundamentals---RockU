@@ -122,12 +122,12 @@ All `/api/notes`, `/api/contact`, `/api/users/<id>`, `/api/feedback`, and `/soap
 
 **Request (PowerShell):**
 ```powershell
-'{"email":"admin@example.com","password":"YOUR_PASSWORD"}' | curl.exe -i -X POST http://127.0.0.1:5000/api/auth/token -H "Content-Type: application/json" --data-binary "@-"
+'{"email":"YOUR_EMAIL","password":"YOUR_PASSWORD"}' | curl.exe -i -X POST http://127.0.0.1:5000/api/auth/token -H "Content-Type: application/json" --data-binary "@-"
 ```
 
 **Save Token to Variable (PowerShell):**
 ```powershell
-$TOKEN = (Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:5000/api/auth/token" -ContentType "application/json" -Body '{"email":"admin@example.com","password":"YOUR_PASSWORD"}').token
+$TOKEN = (Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:5000/api/auth/token" -ContentType "application/json" -Body '{"email":"YOUR_EMAIL","password":"YOUR_PASSWORD"}').token
 ```
 
 **Response (`200 OK`):**
@@ -195,7 +195,7 @@ curl.exe -i -X DELETE http://127.0.0.1:5000/api/notes/9 -H "Authorization: Beare
 
 #### Submit Contact Message (`POST /api/contact`)
 ```powershell
-'{"name":"Steven","email":"admin@example.com","subject":"Curl Verification","rating":5,"message":"Verified contact endpoint"}' | curl.exe -i -X POST http://127.0.0.1:5000/api/contact -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data-binary "@-"
+'{"name":"YOUR_NAME","email":"YOUR_EMAIL","subject":"Curl Verification","rating":5,"message":"Verified contact endpoint"}' | curl.exe -i -X POST http://127.0.0.1:5000/api/contact -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data-binary "@-"
 ```
 * **Status:** `201 Created`
 * **Response:** JSON object containing the saved contact submission.
