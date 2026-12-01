@@ -241,10 +241,10 @@ curl.exe -i -H "Authorization: Bearer $TOKEN" http://127.0.0.1:5000/api/notes/8
 ```
 ```json
 {
-  "id": 8,
-  "title": "Sample Note",
   "content": "Note content",
-  "date": "Dec 01, 2026 • 6:25 PM"
+  "date":  "Nov 24, 2026 \u2022 10:28 PM",
+  "id": 8,
+  "title": "Sample Note"
 }
 ```
 
