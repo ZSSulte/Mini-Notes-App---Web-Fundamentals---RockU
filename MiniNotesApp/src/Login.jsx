@@ -11,9 +11,10 @@ function Login() {
 
     const navigate = useNavigate();
 
-    /* Clear stored session if user navigates back to Login */
+    /* Clear stored session and token if user navigates back to Login */
     useEffect(() => {
       const clearSession = () => {
+        localStorage.removeItem('token');
         localStorage.removeItem('user');
       };
 
@@ -67,7 +68,8 @@ function Login() {
           return;
         }
 
-        // Save user info (id, fullName, email) for Dashboard
+        // Save JWT token (for Account Update & Feedback) and user info for the Dashboard
+        localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
         
         // Reset input fields after successful sign in

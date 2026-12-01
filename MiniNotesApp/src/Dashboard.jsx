@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link,useNavigate } from 'react-router-dom'
 import './Dashboard.css'
 import './FeedbackForm.css'
 import './FeedbackInbox.css'
@@ -55,7 +55,7 @@ function Dashboard() {
     }, [navigate]);
 
     /* Get logged-in user's first name and if user is using an admin account */
-   const [currentUser, setCurrentUser] = useState(() => {
+    const [currentUser, setCurrentUser] = useState(() => {
       const storedUser = localStorage.getItem('user');
       return storedUser ? JSON.parse(storedUser) : null;
     });
@@ -85,7 +85,7 @@ function Dashboard() {
 
       const fetchNotes = async () => {
         try {
-          const response = await fetch(`http://127.0.0.1:5000/api/notes/${currentUser.id}`, {
+          const response = await fetch('http://127.0.0.1:5000/api/web/notes', {
             credentials: 'include',
           });
 
@@ -104,14 +104,17 @@ function Dashboard() {
     /* Feedback Inbox Messages State */    
     const [inboxMessages, setInboxMessages] = useState([]);  
 
-    /* Load saved feedback messages from PostgreSQL so Admins can only see it */
+    /* Load saved feedback messages from PostgreSQL using Bearer token (Admin Only) */
     useEffect(() => {
-      if (!currentUser?.id || !isAdmin) return;
+      const token = localStorage.getItem('token');
+      if (!currentUser?.id || !isAdmin || !token) return;
 
       const fetchFeedback = async () => {
         try {
           const response = await fetch('http://127.0.0.1:5000/api/feedback', {
-            credentials: 'include',
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           });
 
           const data = await response.json();
@@ -125,10 +128,11 @@ function Dashboard() {
 
       fetchFeedback();
     }, [currentUser?.id, isAdmin]);
-
+    
     /* Editing and Deletion States */
     const [editingNoteId, setEditingNoteId] = useState(null);
     const [noteToDelete, setNoteToDelete] = useState(null);
+    const [feedbackToDelete, setFeedbackToDelete] = useState(null);
 
     /* Active Sidebar Tab and Feedback Form States */
     const [activeTab, setActiveTab] = useState('MyNotes');
@@ -198,12 +202,13 @@ function Dashboard() {
       setIsUpdatingAccount(true);
 
       try {
+        const token = localStorage.getItem('token');
         const response = await fetch(`http://127.0.0.1:5000/api/users/${currentUser.id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
           },
-          credentials: 'include',
           body: JSON.stringify({
             firstName: accountForm.firstName.trim(),
             lastName: accountForm.lastName.trim(),
@@ -269,6 +274,7 @@ function Dashboard() {
         console.error('Error logging out:', error);
       } finally {
         localStorage.removeItem('user');
+        localStorage.removeItem('token');
         navigate('/Login', { replace: true }); 
       }
     };
@@ -311,7 +317,7 @@ function Dashboard() {
 
       if (editingNoteId !== null) {
         try {
-          const response = await fetch(`http://127.0.0.1:5000/api/notes/${editingNoteId}`, {
+          const response = await fetch(`http://127.0.0.1:5000/api/web/notes/${editingNoteId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -333,17 +339,16 @@ function Dashboard() {
         }
       } else {
         try {
-          const response = await fetch('http://127.0.0.1:5000/api/notes', {
+          const response = await fetch('http://127.0.0.1:5000/api/web/notes', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
             },
             credentials: 'include',
             body: JSON.stringify({
-              user_id: currentUser.id,
-              title: title.trim() || 'Untitled',
-              content: content.trim(),
-            }),
+            title: title.trim() || 'Untitled',
+            content: content.trim(),
+          }),
           });
 
           const data = await response.json();
@@ -375,7 +380,7 @@ function Dashboard() {
       if (noteToDelete === null) return;
 
       try {
-        const response = await fetch(`http://127.0.0.1:5000/api/notes/${noteToDelete}`, {
+        const response = await fetch(`http://127.0.0.1:5000/api/web/notes/${noteToDelete}`, {
           method: 'DELETE',
           credentials: 'include',
         });
@@ -391,7 +396,41 @@ function Dashboard() {
       } finally {
         setNoteToDelete(null);
       }
-    };  
+    };
+    
+    /* Open Delete Modal, Cancel Delete, and Confirm Delete for Feedback Inbox */
+    const handleOpenDeleteFeedbackModal = (feedbackId) => {
+      setFeedbackToDelete(feedbackId);
+    };
+
+    const handleCancelDeleteFeedback = () => {
+      setFeedbackToDelete(null);
+    };
+
+    const handleConfirmDeleteFeedback = async () => {
+      if (feedbackToDelete === null) return;
+
+      try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`http://127.0.0.1:5000/api/feedback/${feedbackToDelete}`, {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.ok) {
+          setInboxMessages((prev) => prev.filter((item) => item.id !== feedbackToDelete));
+        } else {
+          const data = await response.json();
+          console.error('Failed to delete feedback:', data.error);
+        }
+      } catch (error) {
+        console.error('Error deleting feedback:', error);
+      } finally {
+        setFeedbackToDelete(null);
+      }
+    };
 
     /* Contact Us and Submit Handlers */
     const handleContactChange = (e) => {
@@ -416,14 +455,14 @@ function Dashboard() {
       }
 
       try {
-        const response = await fetch('http://127.0.0.1:5000/api/feedback', {
+        const token = localStorage.getItem('token');
+        const response = await fetch('http://127.0.0.1:5000/api/contact', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
           },
-          credentials: 'include',
           body: JSON.stringify({
-            user_id: currentUser.id,
             name: contactForm.name.trim(),
             email: contactForm.email.trim(),
             subject: contactForm.subject.trim(),
@@ -478,9 +517,14 @@ function Dashboard() {
               <span className="icon">➤</span> Feedback
             </a>
             {isAdmin && (
-            <a href="#FeedbackInbox" className={`nav-item ${activeTab === 'FeedbackInbox' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); setActiveTab('FeedbackInbox');}}>             
-              <span className="icon">✉︎</span> Feedback Inbox
-            </a>
+            <>  
+              <a href="#FeedbackInbox" className={`nav-item ${activeTab === 'FeedbackInbox' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); setActiveTab('FeedbackInbox');}}>             
+                <span className="icon">✉︎</span> Feedback Inbox
+              </a>
+              <Link to="/ApiExplorer" className="nav-item">
+                <span className="icon">⌘</span> API Explorer
+              </Link>
+            </>
             )}
           </nav>
         </div>
@@ -622,7 +666,6 @@ function Dashboard() {
                     name="email"
                     placeholder="Enter your email"
                     value={contactForm.email}
-                    onChange={handleContactChange}
                     className="feedback-input"
                     readOnly
                     tabIndex={-1}
@@ -721,7 +764,16 @@ function Dashboard() {
 
               <p className="inbox-message">{item.message}</p>
 
-              <span className="inbox-date">{item.date}</span>
+              <div className="inbox-footer">
+                <span className="inbox-date">{item.date}</span>
+                <button
+                  type="button"
+                  className="delete-btn"
+                  onClick={() => handleOpenDeleteFeedbackModal(item.id)}
+                >
+                  🗑 Delete
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -911,6 +963,35 @@ function Dashboard() {
           </div>
         </div>
       )}
+
+      {/* Delete Feedback Confirmation Pop-up Modal */}
+        {feedbackToDelete !== null && (
+          <div className="modal-overlay" onMouseDown={handleCancelDeleteFeedback}>
+            <div
+              className="confirm-modal-card"
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              <h3>Delete Feedback</h3>
+              <p>Are you sure you want to delete this feedback message?</p>
+              <div className="confirm-actions">
+                <button
+                  type="button"
+                  className="confirm-no-btn"
+                  onClick={handleCancelDeleteFeedback}
+                >
+                  No
+                </button>
+                <button
+                  type="button"
+                  className="confirm-yes-btn"
+                  onClick={handleConfirmDeleteFeedback}
+                >
+                  Yes
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
     </div>
   );
 }

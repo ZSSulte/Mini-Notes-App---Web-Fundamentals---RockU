@@ -1,0 +1,185 @@
+:root {
+  color-scheme: light;
+}
+
+.api-explorer-page {
+  min-height: 100vh;
+  background-color: #f3f4f8;
+  padding: 40px 20px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  text-align: left;
+  color: #111827;
+  box-sizing: border-box;
+}
+
+.api-explorer-container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* Header */
+.api-explorer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* Title Properties */
+.api-explorer-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #635bff;
+}
+
+/* Subtitle Properties */
+.api-explorer-subtitle {
+  color: #4b5563;
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Inline Code Properties */
+.api-inline-code {
+  background-color: #7968E8;
+  color: #f9fafb;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+/* API Back Button Properties */
+.api-back-btn {
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #ffffff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+/* API Back Button Properties when Hover */
+.api-back-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* Cards */
+.api-card {
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  margin-bottom: 24px;
+}
+
+.api-card-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  text-align: left;
+}
+
+/* Form & Inputs */
+.api-form-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* API Input Properties */
+.api-input {
+  flex: 1;
+  min-width: 220px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 2px solid #d1d5db;
+  background-color: #ffffff;
+  color: #111827;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+/* API Input Properties when Focus */
+.api-input:focus {
+  border-color: #667eea;
+}
+
+/* Keep browser autofill light */
+.api-input:-webkit-autofill,
+.api-input:-webkit-autofill:hover,
+.api-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: #111827;
+}
+
+/* API Submit Button Properties */
+.api-submit-btn {
+  padding: 11px 20px;
+  background-color: #7968E8;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+/* API Submit Button Properties when Hover */
+.api-submit-btn:hover {
+  background-color: #6951db;
+}
+
+/* Status Banners Properties */
+.api-banner {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.api-banner.success {
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.api-banner.error {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+/* Bearer Token and JSON Response Properties Output */
+.api-code-block {
+  margin: 0;
+  background-color: white;
+  color: black;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+  font-family: 'Fira Code', 'Consolas', monospace;
+}
+
+.api-code-block.token {
+  color: black;
+  padding: 14px 16px;
+  line-height: 1.5;
+}

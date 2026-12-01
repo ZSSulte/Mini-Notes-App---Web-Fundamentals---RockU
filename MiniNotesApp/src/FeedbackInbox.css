@@ -8,6 +8,7 @@
   grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
   gap: 20px;
   width: 100%;
+  margin-top: -25px;
 }
 
 .inbox-card {
@@ -21,7 +22,6 @@
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
   box-sizing: border-box;
   text-align: left;
-  margin-top: -35px;
 }
 
 .inbox-card-header {
@@ -29,6 +29,14 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
+}
+
+.inbox-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 .inbox-sender h4 {

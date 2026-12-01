@@ -6,6 +6,7 @@ import './index.css'
 import Login from './Login.jsx'
 import CreateAccount from './CreateAccount.jsx'
 import Dashboard from './Dashboard.jsx'
+import ApiExplorer from './ApiExplorer.jsx'
 
 // Protected Route Helper
 function ProtectedRoute({ children }) {
@@ -23,7 +24,8 @@ createRoot(document.getElementById('root')).render(
         <Route path="/" element={<Login />} />
         <Route path="/Login" element={<Login />} />
         <Route path="/CreateAccount" element={<CreateAccount />} />
-        <Route path="/Dashboard" element={<ProtectedRoute> <Dashboard /> </ProtectedRoute>} /> 
+        <Route path="/Dashboard" element={<ProtectedRoute> <Dashboard /> </ProtectedRoute>} />
+        <Route path="/APIExplorer" element={<ApiExplorer />} /> 
       </Routes>
     </BrowserRouter>
   </StrictMode>,
